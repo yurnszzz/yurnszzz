@@ -81,6 +81,8 @@
 <details>
 <summary><strong>Research, leadership, and credentials</strong></summary>
 
+I’m open to IT Risk Assistant roles and positions in IT Risk Management and Technology Risk.
+
 ### Publications
 
 | Paper | Journal |
