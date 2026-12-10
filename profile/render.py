@@ -333,20 +333,18 @@ def profile_portrait(avatar):
 
 
 def hero_portrait(c, data, portrait, uri):
-    cx, cy, radius = 208, 194, 95
-    c.defs(f'''<radialGradient id="portraitGlow"><stop stop-color="#544336" stop-opacity=".36"/>
-      <stop offset=".67" stop-color="#2A2C24" stop-opacity=".37"/><stop offset="1" stop-color="{BG}" stop-opacity="0"/></radialGradient>
+    cx, cy, radius, orbit_radius = 274, 275, 150, 224
+    c.defs(f'''<radialGradient id="portraitGlow"><stop stop-color="{ORANGE}" stop-opacity=".16"/>
+      <stop offset=".62" stop-color="#68442C" stop-opacity=".25"/><stop offset="1" stop-color="{BG}" stop-opacity="0"/></radialGradient>
       <linearGradient id="portraitRing" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="{ORANGE}"/>
       <stop offset=".47" stop-color="{BUTTER}"/><stop offset=".78" stop-color="{SAGE}"/><stop offset="1" stop-color="{ORANGE}"/></linearGradient>
-      <linearGradient id="portraitScan" x2="0" y2="1"><stop stop-color="#FFFFFF" stop-opacity="0"/>
-      <stop offset=".8" stop-color="#FFFFFF" stop-opacity=".27"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <linearGradient id="portraitScan" x2="0" y2="1"><stop stop-color="{BUTTER}" stop-opacity="0"/>
+      <stop offset=".88" stop-color="{BUTTER}" stop-opacity=".19"/><stop offset=".96" stop-color="#FFFFFF" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
       <clipPath id="portraitDisk"><circle cx="{cx}" cy="{cy}" r="{radius}"/></clipPath>
-      <clipPath id="portraitBay"><rect x="10" y="10" width="388" height="336" rx="14"/></clipPath>
-      <pattern id="portraitGrid" width="15" height="15" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r=".85" fill="#A29C94" opacity=".24"/></pattern>''')
-    c.add(f'<circle cx="{cx}" cy="{cy}" r="192" fill="url(#portraitGlow)"/>')
-    c.add('<rect x="22" y="22" width="370" height="337" rx="12" fill="url(#portraitGrid)"/>')
-    c.add(f'<circle cx="{cx}" cy="{cy}" r="155" fill="none" stroke="#565348" stroke-dasharray="2 7"/>')
+      <clipPath id="portraitBay"><rect x="16" y="16" width="515" height="525" rx="16"/></clipPath>''')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="260" fill="url(#portraitGlow)"/>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="{orbit_radius}" fill="none" stroke="#514C42" stroke-dasharray="2 7"/>')
     days = data["days"]
     # Exactly 52 Sunday-based weeks, ending with the latest calendar week.
     totals = [0] * 52
@@ -362,9 +360,10 @@ def hero_portrait(c, data, portrait, uri):
         angle = 360 * index / 52
         scaled = math.sqrt(count / maximum)
         color = HEAT[1 + round((len(HEAT) - 2) * scaled)] if count else "#353934"
-        c.add(f'<path d="M{cx} {cy - 111}v{-5 - 18 * scaled:.1f}" transform="rotate({angle:.2f} {cx} {cy})" stroke="{color}" stroke-width="4" stroke-linecap="round"/>')
-    c.add(f'<circle cx="{cx}" cy="{cy}" r="103" fill="none" stroke="url(#portraitRing)" stroke-width="3.8" class="gradientRing"/>')
-    c.add(f'<circle cx="{cx}" cy="{cy}" r="97.5" fill="#16181B" stroke="#5D584E"/>')
+        c.add(f'<path d="M{cx} {cy-169}v{-7-24*scaled:.1f}" transform="rotate({angle:.2f} {cx} {cy})" stroke="{color}" stroke-width="6" stroke-linecap="round"/>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="157" fill="none" stroke="#3D3A32" stroke-width="2"/>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="157" fill="none" stroke="url(#portraitRing)" stroke-width="4.5" stroke-dasharray="762 224.5" stroke-linecap="round" class="gradientRing"/>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="{radius+1}" fill="#16181B" stroke="#5D584E"/>')
     image = f'<image x="{cx-radius}" y="{cy-radius}" width="{2*radius}" height="{2*radius}" href="{uri}" clip-path="url(#portraitDisk)"/>'
     c.defs(f'<g id="heroImage">{image}</g>')
     c.add('<use href="#heroImage" class="still"/>')
@@ -381,31 +380,32 @@ def hero_portrait(c, data, portrait, uri):
                     continue
                 x, y = cx - radius + col * tile_size, cy - radius + row * tile_size
                 angle = math.atan2(ny, nx) + rng.uniform(-.65, .65)
-                distance = rng.uniform(16, 85)
+                distance = rng.uniform(48, 132)
                 dx, dy = distance * math.cos(angle), distance * math.sin(angle)
                 rotation = rng.randrange(-145, 146)
                 color = "#%02x%02x%02x" % sampled.getpixel((col, row))
-                tiles.append(f'<rect class="photoTile" x="{x:.1f}" y="{y:.1f}" width="{tile_size+.14:.2f}" height="{tile_size+.14:.2f}" fill="{color}" style="--dx:{dx:.1f}px;--dy:{dy:.1f}px;--r:{rotation}deg;--lag:{rng.uniform(0,.65):.2f}s"/>')
+                tiles.append(f'<rect class="photoTile" x="{x:.1f}" y="{y:.1f}" width="{tile_size-.25:.2f}" height="{tile_size-.25:.2f}" rx="1.3" fill="{color}" style="--dx:{dx:.1f}px;--dy:{dy:.1f}px;--r:{rotation}deg;--lag:{rng.uniform(0,.65):.2f}s"/>')
         c.add('<g class="motion" clip-path="url(#portraitBay)">' + ''.join(tiles) + '</g>')
         c.add('<use href="#heroImage" class="motion portraitPhoto"/>')
-        c.add(f'<g class="motion" clip-path="url(#portraitDisk)"><rect x="{cx-radius}" y="{cy-radius-35}" width="{diameter}" height="35" fill="url(#portraitScan)" class="photoScan"/></g>')
-    orbit = ("python", "git", "jupyter", "mysql", "github", "scikitlearn", "docker", "javascript")
+        c.add(f'<g class="motion" clip-path="url(#portraitDisk)"><rect x="{cx-radius}" y="{cy-radius-53}" width="{diameter}" height="53" fill="url(#portraitScan)" class="photoScan"/></g>')
+    orbit = [("python", "#79B4DA"), ("git", "#F67B62"), ("jupyter", "#F39054"), ("mysql", "#76A9C2"),
+             ("github", INK), ("scikitlearn", "#F6AA58"), ("docker", "#68ABDC"), ("javascript", BUTTER)]
     satellites = []
-    for i, slug in enumerate(orbit):
-        angle = -math.pi / 2 + i * math.tau / len(orbit)
-        x, y = cx + 155 * math.cos(angle), cy + 155 * math.sin(angle)
-        badge = (f'<circle r="14" fill="#20221F" stroke="#4B4A40"/>'
-                 + c.icon(slug, -7.5, -7.5, 15, [BUTTER, ORANGE, SAGE, INK][i % 4]))
+    for i, (slug, tint) in enumerate(orbit):
+        angle = -.5 * math.pi + (i + .35) * math.tau / len(orbit)
+        x, y = cx + orbit_radius * math.cos(angle), cy + orbit_radius * math.sin(angle)
+        badge = ('<circle r="21.5" fill="#17191C" stroke="#3B3B36" stroke-width="1.4"/>'
+                 + c.icon(slug, -10.5, -10.5, 21, tint))
         satellites.append(f'<g transform="translate({x:.2f} {y:.2f})"><g class="counterOrbit">{badge}</g></g>')
     c.add(f'<g class="techOrbit">{"".join(satellites)}</g>')
     c.style(f'''
       @media (prefers-reduced-motion:no-preference) {{
-        .gradientRing,.techOrbit {{transform-origin:{cx}px {cy}px;animation:spinPortrait 22s linear infinite}}
-        .techOrbit {{animation-duration:85s}}
-        .counterOrbit {{animation:spinPortrait 85s linear infinite reverse}}
-        .photoTile {{transform-box:fill-box;transform-origin:center;animation:tileFlight 14s cubic-bezier(.25,.78,.28,1) infinite;animation-delay:calc(-5s + var(--lag))}}
-        .portraitPhoto {{animation:photoExposure 14s -5s infinite}}
-        .photoScan {{animation:scanExposure 14s -5s infinite}}
+        .gradientRing,.techOrbit {{transform-origin:{cx}px {cy}px;animation:spinPortrait 9s linear infinite}}
+        .techOrbit {{animation-duration:60s}}
+        .counterOrbit {{transform-origin:0 0;animation:spinPortrait 60s linear infinite reverse}}
+        .photoTile {{transform-box:fill-box;transform-origin:center;animation:tileFlight 14s cubic-bezier(.25,.78,.28,1) infinite;animation-delay:calc(-1.35s + var(--lag))}}
+        .portraitPhoto {{animation:photoExposure 14s -1.35s ease-in-out infinite}}
+        .photoScan {{animation:scanExposure 14s -1.35s linear infinite}}
       }}
       @keyframes spinPortrait {{to {{transform:rotate(360deg)}}}}
       @keyframes tileFlight {{
@@ -414,20 +414,22 @@ def hero_portrait(c, data, portrait, uri):
         94% {{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.35)}}
       }}
       @keyframes photoExposure {{0%,15%,86%,100% {{opacity:0}} 24%,74% {{opacity:1}}}}
-      @keyframes scanExposure {{0%,29%,48%,100% {{opacity:0;transform:translateY(0)}}
-        30% {{opacity:1;transform:translateY(0)}} 45% {{opacity:1;transform:translateY(225px)}}}}
+      @keyframes scanExposure {{0%,30% {{opacity:0;transform:translateY(0)}}
+        32% {{opacity:1;transform:translateY(0)}} 48% {{opacity:1;transform:translateY(354px)}}
+        49%,100% {{opacity:0;transform:translateY(354px)}}}}
     ''')
     bubble = "Open to work"
-    bw = c.measure(bubble, 14, mono=True) + 50
-    c.add(f'<rect x="{cx-bw/2:.1f}" y="374" width="{bw:.1f}" height="33" rx="16.5" fill="#1B2B21" stroke="#425745"/>')
-    c.add(f'<circle cx="{cx-bw/2+18:.1f}" cy="390.5" r="4" fill="{SAGE}"/>')
-    c.add(c.text(cx-bw/2+31, 396, bubble, 14, fill=SAGE, mono=True))
+    bw = c.measure(bubble, 15, mono=True) + 47
+    bx, by = cx + 53, cy + 99
+    c.add(f'<rect x="{bx}" y="{by}" width="{bw:.1f}" height="37" rx="18.5" fill="#192820" stroke="{BG}" stroke-width="4"/>')
+    c.add(f'<circle cx="{bx+18}" cy="{by+18.5}" r="5" fill="{SAGE}"/>')
+    c.add(c.text(bx+32, by+24, bubble, 15, fill=SAGE, mono=True))
     if data["avatar"] is None:
-        c.add(c.text(cx, 429, "Initials · photo unavailable", 12, fill=MUTED, mono=True, anchor="middle"))
+        c.add(c.text(cx, 537, "Initials · photo unavailable", 12, fill=MUTED, mono=True, anchor="middle"))
 
 
 def hero_roles(c, x, y):
-    roles = ["Open to IT Risk Assistant roles", "Information Systems student",
+    roles = ["Open to IT Risk Assistant & Technology Risk roles", "Information Systems student",
              "IT audit & governance researcher", "Data science practitioner"]
     role_size = 21
     c.add('<g class="still">' + c.text(x, y, roles[0], role_size, fill=ORANGE, mono=True) + '</g>')
@@ -453,16 +455,14 @@ def hero_roles(c, x, y):
 
 
 def render_header(data, portrait, uri):
-    c = Card(1280, 480, "Hasan Shofiyyur Rahman", "Open to IT Risk Assistant and IT risk positions. Information Systems student at UPN Veteran Jakarta.")
+    c = Card(1280, 560, "Hasan Shofiyyur Rahman", "Open to IT Risk Assistant, IT Risk Management and Technology Risk positions. Information Systems student at UPN Veteran Jakarta.")
     hero_portrait(c, data, portrait, uri)
-    x = 418
-    c.add(c.text(x, 58, "~/github $ whoami", 17, fill=SAGE, mono=True))
-    c.add(c.text(1236, 58, "@yurnszzz", 14, fill=MUTED, mono=True, anchor="end"))
-    name = "Hasan Shofiyyur Rahman"
-    max_name_width = 1238 - x
-    fit = f'textLength="{max_name_width}" lengthAdjust="spacingAndGlyphs"' if c.measure(name, 70, 800) > max_name_width else ''
-    c.add(c.text(x-2, 144, name, 70, 800, extra=fit))
-    hero_roles(c, x, 188)
+    x = 552
+    c.add(c.text(x, 61, "~/github $ whoami", 17, fill=SAGE, mono=True))
+    c.add(c.text(1236, 61, "@yurnszzz", 14, fill=MUTED, mono=True, anchor="end"))
+    c.add(c.text(x-3, 140, "Hasan Shofiyyur", 70, 800, extra='letter-spacing="-2"'))
+    c.add(c.text(x-3, 206, "Rahman", 70, 800, extra='letter-spacing="-2"'))
+    hero_roles(c, x, 255)
     glyphs = [
         '<path d="M16 8c0 5-6 10-6 10S4 13 4 8a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8" r="2"/>',
         '<path d="m1 7 9-4 9 4-9 4-9-4Zm4 3v4c3 3 7 3 10 0v-4m4-3v7"/>',
@@ -472,28 +472,29 @@ def render_header(data, portrait, uri):
              'S1 Sistem Informasi · UPN "Veteran" Jakarta · 2024 intake',
              "Learning COBIT 2019, TOGAF ADM, and deep learning"]
     for i, (symbol, line) in enumerate(zip(glyphs, lines)):
-        yy = 242 + i * 35
+        yy = 312 + i * 35
         c.add(f'<g transform="translate({x} {yy-17})" fill="none" stroke="{[ORANGE,BUTTER,SAGE][i]}" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55">{symbol}</g>')
         c.add(c.text(x+31, yy, line, 20, fill=INK))
-    c.add(f'<path d="M{x} 341H1236" stroke="{BORDER}"/>')
+    c.add(f'<path d="M{x} 413H1236" stroke="{BORDER}"/>')
     labels = [("followers", "Followers"), ("stars", "Stars"), ("repos", "Public repos"), ("total", "Contributions · 1yr")]
     for i, (key, label) in enumerate(labels):
-        xx = x + i * 198
-        c.add(c.text(xx, 392, fmt(data[key]), 36, 800))
-        c.add(c.text(xx, 420, label, 14, fill=MUTED, mono=True))
-    c.add(c.text(x, 453, data["github_source"], 12, fill=BUTTER if "sample" in data["github_source"].lower() else MUTED, mono=True))
+        xx = x + i * 165
+        c.add(c.text(xx, 467, fmt(data[key]), 36, 800))
+        c.add(c.text(xx, 495, label, 14, fill=MUTED, mono=True))
+    c.add(c.text(x, 532, data["github_source"], 12, fill=BUTTER if "sample" in data["github_source"].lower() else MUTED, mono=True))
     c.save("header")
 
 
 def render_chat(uri):
-    c = Card(1280, 570, "About Hasan", "Eight messages on IT risk, the Telkom internship, research, and student leadership.")
-    c.defs('<clipPath id="miniAvatar"><circle cx="119" cy="46" r="18"/></clipPath>')
-    # Group the image and presence indicator together, beside the contact name.
-    c.add(f'<circle cx="62" cy="53" r="22" fill="{BORDER}"/><g transform="translate(-57 7)"><image href="{uri}" x="101" y="28" width="36" height="36" clip-path="url(#miniAvatar)"/></g>')
-    c.add(f'<circle cx="78" cy="68" r="5.5" fill="{SAGE}" stroke="{BG}" stroke-width="2"/>')
-    c.add(c.text(100, 54, "About Hasan", 33, 800))
-    c.add(c.text(101, 79, "online · usually replies in a commit", 13, fill=MUTED, mono=True))
-    c.add(f'<path d="M42 103H1238" stroke="{BORDER}"/>')
+    c = Card(1280, 600, "About Hasan", "Eight messages on IT risk, the Telkom internship, research, and student leadership.")
+    c.defs('<clipPath id="miniAvatar"><circle cx="61" cy="44" r="24"/></clipPath>')
+    c.add('<path d="M2 19q0-17 17-17h1242q17 0 17 17v66H2Z" fill="#17191C"/>')
+    c.add(f'<circle cx="61" cy="44" r="26" stroke="#454844" fill="{BG}"/><image href="{uri}" x="37" y="20" width="48" height="48" clip-path="url(#miniAvatar)"/>')
+    c.add(f'<circle cx="80" cy="62" r="6.3" fill="{SAGE}" stroke="#17191C" stroke-width="2.5"/>')
+    c.add(c.text(101, 42, "Hasan Shofiyyur Rahman", 24, 700))
+    c.add(c.text(102, 65, "online · usually replies in a commit", 13, fill=SAGE, mono=True))
+    c.add(c.text(1238, 50, "ABOUT ME", 13, fill=MUTED, mono=True, anchor="end", extra='letter-spacing="1"'))
+    c.add(f'<path d="M2 85h1276" stroke="{BORDER}"/>')
     messages = [
         "What kind of work are you looking for?",
         "I’m open to IT Risk Assistant and other IT risk positions.",
@@ -502,46 +503,58 @@ def render_chat(uri):
         "What have you published?",
         "Three papers on information systems design and cybersecurity, including a hospital EMR assessment.",
         "What keeps you busy outside class?",
-        "I lead BSO Ar-Risalah FIK and build data science projects with Python.",
+        "I lead BSO Ar-Risalah FIK and build data projects in Python.",
     ]
     c.style('''@media (prefers-reduced-motion:no-preference) {
-        .typingDot {animation:dotBounce .66s ease-in-out infinite alternate;animation-delay:var(--delay)}
-      } @keyframes dotBounce {to {transform:translateY(-3px)}}''')
+        .typingDot {animation:dotBounce .88s var(--delay) ease-in-out infinite}
+      } @keyframes dotBounce {0%,62%,100%{transform:translateY(0);opacity:.55}
+        30%{transform:translateY(-4px);opacity:1}}''')
+    y = 105
     for i, message in enumerate(messages):
         reply = i % 2 == 1
         size = 20
-        width = c.measure(message, size) + 38
-        x = 1238 - width if reply else 42
-        y = 121 + i * 55
-        fill = ORANGE if reply else "#25272A"
+        lines = [""]
+        for word in message.split():
+            candidate = (lines[-1] + " " + word).strip()
+            if lines[-1] and c.measure(candidate, size) > 635:
+                lines.append(word)
+            else:
+                lines[-1] = candidate
+        width = max(c.measure(line, size) for line in lines) + 40
+        height = 41 + 23 * (len(lines) - 1)
+        x = 1236 - width if reply else 44
+        fill = ORANGE if reply else "#222529"
         ink = "#261910" if reply else INK
-        small_x = 1238-64 if reply else 42
-        # A single asymmetric corner at the speaker's edge anchors each bubble.
-        if reply:
-            shape = f'M{x+16:.1f} {y}h{width-32:.1f}q16 0 16 16v20q0 5 -5 5H{x+16:.1f}q-16 0 -16 -16v-9q0 -16 16 -16Z'
-        else:
-            shape = f'M{x+16:.1f} {y}h{width-32:.1f}q16 0 16 16v9q0 16 -16 16H{x+5:.1f}q-5 0 -5 -5v-20q0 -16 16 -16Z'
-        c.add(f'<g class="chatLine{i}"><path d="{shape}" fill="{fill}"/>' + c.text(x+19, y+27, message, size, fill=ink) + '</g>')
+        small_x = 1236 - 68 if reply else 44
+        tail_x = x + width if reply else x
+        sign = 1 if reply else -1
+        c.add(f'<g class="chatLine{i}"><rect x="{x:.2f}" y="{y}" width="{width:.2f}" height="{height}" rx="18.5" fill="{fill}"/>')
+        c.add(f'<path d="M{tail_x-sign*12:.2f} {y+height-2}q{sign*8} 3 {sign*17} 2q{-sign*6} -4 {-sign*7} -13Z" fill="{fill}"/>')
+        for j, line in enumerate(lines):
+            c.add(c.text(x+20, y+27+23*j, line, size, fill=ink))
+        c.add('</g>')
         if not STATIC:
-            dots = ''.join(f'<circle class="typingDot" style="--delay:{-j*.16}s" cx="{small_x+19+j*13}" cy="{y+21}" r="3.1" fill="{ink}"/>' for j in range(3))
-            c.add(f'<g class="motion chatDots{i}" opacity="0"><rect x="{small_x}" y="{y}" width="64" height="41" rx="16" fill="{fill}"/>{dots}</g>')
-        start = 2 + i * 8.5
-        reveal = start + 4.4
+            dots = ''.join(f'<circle class="typingDot" style="--delay:{-j*.14}s" cx="{small_x+21+j*13}" cy="{y+21}" r="3.5" fill="{ink}"/>' for j in range(3))
+            c.add(f'<g class="motion chatDots{i}" opacity="0"><rect x="{small_x}" y="{y}" width="68" height="41" rx="20" fill="{fill}"/>{dots}</g>')
+        start = 1 + i * 9.8
+        reveal = start + (5 if reply else 3.8)
         c.style(f'''
             @media (prefers-reduced-motion:no-preference) {{
-              .chatLine{i} {{animation:chatLine{i} 22s -17s linear infinite}}
-              .chatDots{i} {{animation:chatDots{i} 22s -17s linear infinite}}
+              .chatLine{i} {{animation:chatLine{i} 22s -3.2s infinite}}
+              .chatDots{i} {{animation:chatDots{i} 22s -3.2s infinite}}
             }}
-            @keyframes chatLine{i} {{0%,{reveal:.2f}%,100% {{opacity:0;transform:translateY(4px)}}
-              {reveal+1.15:.2f}%,95% {{opacity:1;transform:translateY(0)}}}}
-            @keyframes chatDots{i} {{0%,{start-.1:.2f}%,{reveal:.2f}%,100% {{opacity:0}}
-              {start:.2f}%,{reveal-.2:.2f}% {{opacity:1}}}}
+            @keyframes chatLine{i} {{0%,{reveal:.2f}% {{opacity:0;transform:translate({sign*11}px,6px)}}
+              {reveal+1.3:.2f}%{{opacity:1;transform:translate({-sign}px,-.6px)}}
+              {reveal+2.3:.2f}%,96%{{opacity:1;transform:none}}100%{{opacity:0;transform:translateY(-3px)}}}}
+            @keyframes chatDots{i} {{0%,{start-.1:.2f}%,{reveal+.45:.2f}%,100% {{opacity:0}}
+              {start+.5:.2f}%,{reveal-.45:.2f}% {{opacity:1}}}}
         ''')
+        y += height + 14
+    c.height = y + 12
     c.save("about")
 
 
-# Standards and methods without a Simple Icons mark use their own initials.
-# The short forms below are shown on the spheres; the full names form the legend.
+# Each orbit uses official brand artwork or a small diagram for an unbranded method.
 TOOL_ORBITS = [
     ("Code & engineering", ORANGE, [
         ("Python", "python", "#34688A"), ("Java", "openjdk", "#A3452F"),
@@ -554,7 +567,7 @@ TOOL_ORBITS = [
     ("Data, AI & cloud", BUTTER, [
         ("pandas", "pandas", "#272240"), ("NumPy", "numpy", "#245E79"),
         ("scikit-learn", "scikitlearn", "#A05B16"), ("Jupyter", "jupyter", "#B24F23"),
-        ("Kaggle", "kaggle", "#16637D"), ("Matplotlib", "", "MPL"),
+        ("Kaggle", "kaggle", "#16637D"), ("Matplotlib", "matplotlib", ""),
         ("Firebase", "firebase", "#A65311"), ("IBM Granite", "ibm", "#344969"),
         ("LangChain", "langchain", "#225250"), ("Excel", "microsoftexcel", "#21623C"),
         ("Azure", "microsoftazure", "#235F89"), ("RAG", "", "RAG"),
@@ -562,87 +575,145 @@ TOOL_ORBITS = [
     ("Risk & governance", SAGE, [
         ("COBIT 2019", "", "COBIT"), ("COSO", "", "COSO"),
         ("ITIL v3", "", "ITIL3"), ("ITIL 4", "", "ITIL4"),
-        ("NIST CSF 2.0", "", "NIST"), ("OCTAVE Allegro", "", "OCT"),
+        ("NIST CSF 2.0", "nistcsf", ""), ("OCTAVE Allegro", "", "OCT"),
         ("TOGAF ADM", "", "TOGAF"), ("WebQual 4.0", "", "WQ"),
         ("ITGC", "", "ITGC"), ("EUC", "", "EUC"),
-        ("CUEC", "", "CUEC"), ("Business continuity", "", "BCP"),
+        ("Azure CUECs", "microsoftazure", "#235F89"), ("Business continuity", "", "BCP"),
     ]),
 ]
 
 
-def draw_tool_ring(c, number, cx, title, accent, tools):
-    cy, rx, ry = 223, 163, 43
-    c.add(c.text(cx, 113, title, 16, fill=accent, mono=True, anchor="middle"))
-    c.defs(f'<clipPath id="ringBack{number}"><rect x="-204" y="-130" width="408" height="130.5"/></clipPath>'
-           f'<clipPath id="ringFront{number}"><rect x="-204" y="0" width="408" height="130"/></clipPath>')
-    ring_id = f"ringOrbit{number}"
-    frames = 36
+# Small illustrations distinguish methods that have no distributable brand mark.
+# Official artwork is stored separately so its colors and proportions are preserved.
+METHOD_DIAGRAMS = {
+    "RAG": "M3 3h8v10H3z M6 6h3m-3 3h2 M12 7h3l3 3 M13 14h8v6h-5l-3 2z",
+    "COBIT": "M12 2 21 7l-9 5-9-5z M3 12l9 5 9-5 M3 17l9 5 9-5",
+    "COSO": "M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5v10 M3 12l9 5 9-5",
+    "ITIL3": "M6 6a8 8 0 0 1 13 2l1 3 M20 6v5h-5 M18 18a8 8 0 0 1-13-2l-1-3 M4 18v-5h5",
+    "ITIL4": "M5 7a8 8 0 0 1 14 2l1 2 M20 6v5h-5 M19 17a8 8 0 0 1-14-2l-1-2 M4 18v-5h5 M10 12l2 2 3-4",
+    "OCT": "M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z M7 13l3-3 3 3 4-5",
+    "TOGAF": "M9 2h6v5H9z M12 7v4 M4 15v-4h16v4 M1 15h6v6H1z M9 15h6v6H9z M17 15h6v6h-6z M12 11v4",
+    "WQ": "M2 3h20v15H2z M2 7h20 M6 14l3-4 3 3 5-4 M9 21h6",
+    "ITGC": "M3 5h9m5 0h4 M3 12h2m5 0h11 M3 19h11m5 0h2 M12 2v6m-7 1v6m9 1v6",
+    "EUC": "M2 3h20v14H2z M8 21h8m-4-4v4 M6 7h5v6H6z M14 7h4m-4 3h4m-4 3h4",
+    "BCP": "M3 11a9 9 0 1 1 2 7 M3 6v5h5 M7 14h3l2-5 2 7 2-4h3",
+}
+PUBLISHERS = {"COBIT 2019": "ISACA", "ITIL v3": "Office of Government Commerce", "ITIL 4": "AXELOS",
+              "NIST CSF 2.0": "NIST", "OCTAVE Allegro": "Carnegie Mellon SEI", "TOGAF ADM": "The Open Group"}
+
+
+def tool_ball(c, name, slug, tone, ball_id, marks):
+    if slug in marks:
+        mark = marks[slug]
+        glyph = (f'<svg x="-20" y="-20" width="40" height="40" viewBox="{esc(mark["viewBox"])}">'
+                 f'{mark["body"]}</svg>')
+    elif slug:
+        glyph = c.icon(slug, -16, -16, 32, tone)
+    else:
+        scope = {"COBIT": "ISACA", "COSO": "COSO", "ITIL3": "OGC", "ITIL4": "AXELOS",
+                 "OCT": "SEI", "TOGAF": "Open Group", "WQ": "WebQual"}.get(tone)
+        placement = "translate(-11.7 -19) scale(.975)" if scope else "translate(-15.6 -15.6) scale(1.3)"
+        glyph = (f'<g transform="{placement}" fill="none" stroke="#374637" '
+                 f'stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'
+                 f'<path d="{METHOD_DIAGRAMS[tone]}"/></g>')
+        if scope:
+            size = min(11, 49 / c.measure(scope, 1, 700))
+            glyph += c.text(0, 16, scope, size, 700, "#293B31", anchor="middle")
+    c.defs(f'<g id="{ball_id}"><title>{esc(name)}</title>'
+           '<ellipse cx="1" cy="35" rx="24" ry="5" fill="url(#ballShadow)"/>'
+           '<circle r="32" fill="url(#creamBall)"/><circle r="32" fill="url(#ballRim)"/>'
+           + glyph + '<path d="M-24-11Q-21-24-7-26" fill="none" stroke="white" stroke-opacity=".82" '
+           'stroke-width="3" stroke-linecap="round"/><ellipse cx="10" cy="-24" rx="2.1" ry="1.4" fill="#FFF" opacity=".8"/></g>')
+
+
+def draw_tool_ring(c, number, title, accent, tools, marks):
+    cy = 185 + number * 203
+    rx, ry = 520, 38
+    duration = (30, 36, 42)[number]
     direction = -1 if number == 1 else 1
-    duration = 24 + number * 3
-    moving, static_front, static_back = [], [], []
-    for i, (name, slug, tone_or_label) in enumerate(tools):
-        ball_id = f"ball{number}_{i}"
-        if slug:
-            glyph = c.icon(slug, -9, -9, 18, tone_or_label)
-        else:
-            size = min(10, 27 / max(.1, c.measure(tone_or_label, 1, mono=True)))
-            glyph = c.text(0, size*.32, tone_or_label, size, fill="#3D4034", mono=True, anchor="middle")
-        c.defs(f'<g id="{ball_id}"><title>{esc(name)}</title>'
-               '<ellipse cx="1" cy="15" rx="13" ry="4.7" fill="#080808" opacity=".48"/>'
-               '<circle r="17.2" fill="#514E49"/><circle cy="-.6" r="16.5" fill="url(#creamBall)"/>'
-               '<path d="M-13 6q3 10 14 9" stroke="#827A6B" stroke-opacity=".65" fill="none" stroke-linecap="round"/>'
-               + glyph + '<path d="M-11 -8q3 -5.5 8.5 -6.5" fill="none" stroke="#FFF" stroke-width="2.3" opacity=".8" stroke-linecap="round"/></g>')
-        start = math.tau * (i + .25) / len(tools)
-        points, scales, opacities = [], [], []
+    c.add(c.text(640, cy-73, title.upper(), 16, fill=accent, mono=True, anchor="middle",
+                 extra='letter-spacing="1.5"'))
+    c.add(f'<g transform="translate(640 {cy})">')
+    track = (f'<ellipse rx="{rx}" ry="{ry}" fill="none" stroke="{accent}" stroke-opacity=".42" '
+             'stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>')
+    c.add(track)
+    near, far, still, captions = [], [], [], []
+    frames = 72
+    first = ("Python", "Matplotlib", "NIST CSF 2.0")[number]
+    first_index = next(i for i, tool in enumerate(tools) if tool[0] == first)
+    for i, (name, slug, tone) in enumerate(tools):
+        ball_id = f"ball{number}-{i}"
+        tool_ball(c, name, slug, tone, ball_id, marks)
+        # Zero angle is center-front. The settled frame spotlights a tool in each group.
+        phase = ((i - first_index) % len(tools)) / len(tools)
+        points, scales, brightness, front, label_alpha = [], [], [], [], []
         for step in range(frames+1):
-            angle = start + direction * math.tau * step / frames
-            depth = (math.sin(angle) + 1) / 2
-            points.append(f'{rx*math.cos(angle):.1f} {ry*math.sin(angle):.1f}')
-            scales.append(f'{.67+.50*depth:.3f}')
-            opacities.append(f'{.64+.36*depth:.3f}')
-        still = f'<g transform="translate({points[0]}) scale({scales[0]})" opacity="{opacities[0]}"><use href="#{ball_id}"/></g>'
-        (static_front if math.sin(start) >= 0 else static_back).append((math.sin(start), still))
-        if not STATIC:
-            moving.append(f'<g><animateTransform attributeName="transform" type="translate" values="{";".join(points)}" dur="{duration}s" repeatCount="indefinite"/>'
-                          f'<g><animateTransform attributeName="transform" type="scale" values="{";".join(scales)}" dur="{duration}s" repeatCount="indefinite"/>'
-                          f'<animate attributeName="opacity" values="{";".join(opacities)}" dur="{duration}s" repeatCount="indefinite"/>'
-                          f'<use href="#{ball_id}"/></g></g>')
-    c.defs(f'<g id="{ring_id}" class="motion">{"".join(moving)}</g>')
-    track = (f'<ellipse rx="{rx}" ry="{ry}" fill="none" stroke="#55544D" stroke-width="1.4"/>'
-             f'<ellipse rx="{rx-7}" ry="{ry-4}" fill="none" stroke="{accent}" stroke-opacity=".24" stroke-dasharray="2 6"/>')
-    # A raised, elliptical hub is occluded by the near half of the spinning ring.
-    hub = (f'<ellipse cy="4" rx="91" ry="18" fill="#17191A" stroke="#32352F"/>'
-           f'<ellipse rx="91" ry="18" fill="url(#toolHub)" stroke="#41423B"/>'
-           f'<ellipse rx="45" ry="8" fill="none" stroke="{accent}" stroke-opacity=".42" stroke-dasharray="2 3"/>'
-           f'<ellipse rx="8" ry="2.7" fill="{accent}" fill-opacity=".8"/>')
-    static_scene = (''.join(shape for _, shape in sorted(static_back)) + hub +
-                    ''.join(shape for _, shape in sorted(static_front)))
-    moving_scene = (f'<g clip-path="url(#ringBack{number})"><use href="#{ring_id}"/></g>{hub}'
-                    f'<g clip-path="url(#ringFront{number})"><use href="#{ring_id}"/></g>')
-    c.add(f'<g transform="translate({cx} {cy}) rotate(-8)">{track}<g class="still">{static_scene}</g>'
-          + (f'<g class="motion">{moving_scene}</g>' if not STATIC else '') + '</g>')
-    # Avoid hard-coded text wrapping: long framework names remain intact.
-    lines = []
-    for name, _, _ in tools:
-        candidate = (lines[-1] + " · " + name) if lines else name
-        if not lines or c.measure(candidate, 15) > 345:
-            lines.append(name)
-        else:
-            lines[-1] = candidate
-    for row, label in enumerate(lines):
-        c.add(c.text(cx, 337+row*23, label, 15, fill=INK, anchor="middle"))
+            angle = math.tau * (phase + direction * step / frames)
+            depth = math.cos(angle)
+            points.append(f"{rx*math.sin(angle):.1f} {ry*depth:.1f}")
+            scales.append(f"{.87+.25*depth:.3f}")
+            brightness.append(f"{.80+.20*depth:.3f}")
+            front.append(depth >= -1e-8)
+            # The centered caption belongs to the nearest ball for its whole slot.
+            distance = abs((phase + direction * step / frames + .5) % 1 - .5) * len(tools)
+            label_alpha.append(f"{min(1, max(0, (0.5-distance)*6)):.2f}")
+        # A matte under the shaded surface keeps rear logos from bleeding through at the ends.
+        matte = f'<circle r="32" fill="{BG}"/>'
+        still.append((math.cos(phase * math.tau),
+                      f'<g transform="translate({points[0]}) scale({scales[0]})">{matte}'
+                      f'<use href="#{ball_id}" opacity="{brightness[0]}"/></g>'))
+        issuer = PUBLISHERS.get(name)
+        label = name + ("  ·  " + issuer if issuer and not name.startswith(issuer) else "")
+        caption = c.text(0, 96, label, 18, 700, INK, anchor="middle")
+        if i == first_index:
+            captions.append(f'<g class="still">{caption}</g>')
+        if STATIC:
+            continue
+        timing = f'dur="{duration}s" repeatCount="indefinite"'
+        mover_id = f"orbit{number}-{i}"
+        c.defs(f'<g id="{mover_id}" class="motion"><g transform="translate({points[0]})">'
+               f'<animateTransform attributeName="transform" type="translate" values="{";".join(points)}" {timing}/>'
+               f'<g transform="scale({scales[0]})">'
+               f'<animateTransform attributeName="transform" type="scale" values="{";".join(scales)}" {timing}/>'
+               f'{matte}<use href="#{ball_id}" opacity="{brightness[0]}">'
+               f'<animate attributeName="opacity" values="{";".join(brightness)}" {timing}/></use></g></g></g>')
+        # Paint whole far-side balls first. Switch layers at the ellipse's ends so
+        # a foreground ball always passes in front of its returning neighbor.
+        for layer, near_side in ((near, True), (far, False)):
+            changes = [(0, front[0] == near_side)]
+            for frame in range(1, frames+1):
+                if front[frame] != front[frame-1]:
+                    changes.append((frame, front[frame] == near_side))
+            if changes[-1][0] != frames:
+                changes.append((frames, changes[0][1]))
+            times = ";".join(f"{frame/frames:.5f}" for frame, _ in changes)
+            states = ";".join("visible" if shown else "hidden" for _, shown in changes)
+            layer.append(f'<g visibility="{states.split(";")[0]}"><animate attributeName="visibility" '
+                         f'calcMode="discrete" keyTimes="{times}" values="{states}" {timing}/>'
+                         f'<use href="#{mover_id}"/></g>')
+        captions.append(f'<g class="motion" opacity="{label_alpha[0]}">'
+                        f'<animate attributeName="opacity" values="{";".join(label_alpha)}" {timing}/>{caption}</g>')
+    c.add('<g class="still">' + "".join(orb for _, orb in sorted(still)) + '</g>')
+    c.add('<g class="motion">' + "".join(far + near) + '</g>')
+    c.add("".join(captions) + '</g>')
 
 
 def render_stack():
-    c = Card(1280, 424, "Tech stack", "Thirty-six tools, technologies, and governance frameworks across three orbits.")
-    c.add(c.text(42, 58, "Tech stack", 33, 800))
-    c.defs('''<radialGradient id="creamBall" cx=".30" cy=".19" r=".86"><stop stop-color="#FFF"/>
-      <stop offset=".33" stop-color="#F4EFE4"/><stop offset=".73" stop-color="#D4CCBF"/><stop offset=".92" stop-color="#B7AD9E"/>
-      <stop offset="1" stop-color="#A19889"/></radialGradient>
-      <linearGradient id="toolHub" x2="0" y2="1"><stop stop-color="#30322F"/><stop offset="1" stop-color="#1F211F"/></linearGradient>''')
-    c.add(f'<path d="M42 76H1238M434 98V396M846 98V396" stroke="{BORDER}"/>')
+    marks = json.loads((ROOT / "marks.json").read_text(encoding="utf-8"))
+    description = ". ".join(f"{title}: " + ", ".join(name for name, _, _ in tools)
+                            for title, _, tools in TOOL_ORBITS)
+    c = Card(1280, 720, "Tech stack", description)
+    c.add(c.text(42, 54, "Tech stack", 33, 800))
+    c.add(c.text(1238, 49, "36 tools & methods", 14, fill=MUTED, mono=True, anchor="end"))
+    c.defs('''<radialGradient id="creamBall" cx=".35" cy=".26" r=".78">
+      <stop stop-color="white"/><stop offset=".38" stop-color="#F8F3EA"/>
+      <stop offset=".74" stop-color="#E1D9CC"/><stop offset="1" stop-color="#B7AD9E"/></radialGradient>
+      <radialGradient id="ballRim" cx=".48" cy=".42" r=".61"><stop offset=".67" stop-color="#655B4E" stop-opacity="0"/>
+      <stop offset=".92" stop-color="#746B60" stop-opacity=".16"/><stop offset="1" stop-color="#554F47" stop-opacity=".55"/></radialGradient>
+      <radialGradient id="ballShadow"><stop stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>''')
+    c.add(f'<path d="M42 73H1238" stroke="{BORDER}"/>')
     for number, (title, accent, tools) in enumerate(TOOL_ORBITS):
-        draw_tool_ring(c, number, 228 + number * 412, title, accent, tools)
+        draw_tool_ring(c, number, title, accent, tools, marks)
     c.save("stack")
 
 
@@ -851,31 +922,36 @@ def chart_streak(d):
 
 
 def chart_tetris(d):
-    c = Card(1280, 391, "Contribution Tetris", "A calendar with one block per day and one column per week.")
+    c = Card(1280, 458, "Contribution Tetris", "A gantry crane places each day into the contribution calendar. A callout marks the busiest day.")
     days = d["days"]
     date_counts = dict(days)
     end = days[-1][0] if days else datetime.date.today()
     sunday = end - datetime.timedelta(days=((end.weekday() + 1) % 7) + 52 * 7)
     first = max(sunday, days[0][0]) if days else end
-    chart_head(c, 1280, "Contribution Tetris", streak_range(first, end), d["github_source"])
-    pitch, x0, y0, side = 21.5, 102, 176, 16
+    count = sum(n for day, n in days if first <= day <= end)
+    heading = f"{fmt(count)} contribution{'s' if count != 1 else ''} in the last year"
+    chart_head(c, 1280, heading, "Contribution Tetris", d["github_source"])
+    pitch, x0, y0, side = 21.5, 102, 195, 17
     last_x = x0 + 52 * pitch
     c.defs('<linearGradient id="sweep"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
     mask = []
-    c.add(f'<path d="M{x0-19} 110H{last_x+29}" stroke="#3a3936" stroke-width="4"/><path d="M{x0-19} 105H{last_x+29}" stroke="#665b47"/>')
+    c.add(f'<path d="M{x0-19} 106H{last_x+29}" stroke="#383832" stroke-width="7"/><path d="M{x0-19} 103H{last_x+29}" stroke="#77694b" stroke-width="1.5"/>')
     for col in range(0, 53, 4):
         x = x0 + pitch * col
-        c.add(f'<path d="M{x} 110l-5 6h10Z" fill="#4e493c"/>')
+        c.add(f'<path d="M{x} 110l-4 5h8Z" fill="#4e493c"/>')
     for row, label in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
         c.add(c.text(81, y0 + row * pitch + 12, label, 12, fill=MUTED, mono=True, anchor="end"))
     c.style("""
-      @keyframes clear-block{0%,83%,100%{transform:scale(1)}89%{transform:scale(1.16)}95%,99%{transform:scale(.05)}}
-      @keyframes trolley{0%,4%{transform:translateX(0)}68%,82%{transform:translateX(1118px)}97%,100%{transform:translateX(0)}}
-      @keyframes grid-sweep{0%,69%{transform:translateX(-150px)}81%,100%{transform:translateX(1300px)}}
+      @keyframes clear-block{0%,84%,100%{transform:scale(1)}88%{transform:scale(1.15)}94%,99%{transform:scale(.05)}}
+      @keyframes trolley{0%,5%{transform:translateX(0)}60%,83%{transform:translateX(1118px);animation-timing-function:ease-in-out}98%,100%{transform:translateX(0)}}
+      @keyframes grid-sweep{0%,64%{transform:translateX(-150px)}80%,100%{transform:translateX(1300px)}}
+      @keyframes peak-tip{0%,61%,97%,100%{opacity:0}65%,86%{opacity:1}}
       @keyframes pulse-day{0%,100%{stroke-opacity:.5}50%{stroke-opacity:1}}
-      .cell{transform-box:fill-box;transform-origin:center;animation:clear-block 16s -11.3s infinite}
-      .trolley{animation:trolley 16s -11.3s linear infinite}
-      .sweeper{animation:grid-sweep 16s -11.3s linear infinite}
+      .cell{transform-box:fill-box;transform-origin:center;animation:clear-block 16s -5s infinite}
+      .trolley{animation:trolley 16s -5s linear infinite}
+      .sweeper{animation:grid-sweep 16s -5s linear infinite}
+      .peakTip{animation:peak-tip 16s -5s ease infinite}
+      .falling{animation:var(--drop) 16s var(--phase) linear infinite}
       .today{animation:pulse-day 2s ease-in-out infinite}
     """)
     peak = max([(n, day) for day, n in days if day >= sunday], default=(0, end))[0]
@@ -888,21 +964,21 @@ def chart_tetris(d):
     for col in range(53):
         x = x0 + pitch * col
         week = sunday + datetime.timedelta(weeks=col)
-        start = 4 + 64 * col / 52
-        land = start + 2.4
+        start = 5 + 55 * col / 52
+        land = start + 2.5
         col_keyframes.append(
-            f'@keyframes drop{col}{{0%,{start:.3f}%{{transform:translateY(-48px);opacity:0}}'
-            f'{start+.15:.3f}%{{opacity:1}}{land-.65:.3f}%{{transform:translateY(3px);opacity:1}}'
+            f'@keyframes drop{col}{{0%,{start:.3f}%{{transform:translateY(var(--travel));opacity:0;animation-timing-function:ease-in}}'
+            f'{start+.15:.3f}%{{opacity:1}}{land-.8:.3f}%{{transform:translateY(3.5px);opacity:1;animation-timing-function:ease-out}}'
+            f'{land-.34:.3f}%{{transform:translateY(-1.6px)}}'
             f'{land:.3f}%,90%{{transform:none;opacity:1}}96%,100%{{transform:none;opacity:0}}}}'
         )
-        load_frames.append(f'{start:.3f}%{{transform:translateY(0);opacity:1}}{start+.6:.3f}%{{transform:translateY(22px);opacity:0}}{start+1.1:.3f}%{{transform:translateY(0);opacity:0}}')
-        cable_frames.append(f'{start:.3f}%,{start+1:.3f}%{{transform:scaleY(1)}}{start+.4:.3f}%{{transform:scaleY(1.25)}}')
+        load_frames.append(f'{start:.3f}%{{transform:translateY(0);opacity:1}}{start+.44:.3f}%{{transform:translateY(11px);opacity:.8}}{start+.65:.3f}%{{transform:translateY(20px);opacity:0}}{start+.84:.3f}%{{transform:translateY(0);opacity:0}}')
+        cable_frames.append(f'{start:.3f}%,{start+.87:.3f}%{{transform:scaleY(1)}}{start+.35:.3f}%{{transform:scaleY(1.16)}}')
         valid_week = [week + datetime.timedelta(days=r) for r in range(7) if first <= week + datetime.timedelta(days=r) <= end]
         if valid_week and valid_week[-1].month != last_month:
             if not labels or col - labels[-1][0] > 2:
                 labels.append((col, valid_week[-1].strftime("%b")))
             last_month = valid_week[-1].month
-        c.add(f'<g class="column" style="animation:drop{col} 16s -11.3s linear infinite">')
         for row in range(7):
             day = week + datetime.timedelta(days=row)
             y = y0 + pitch * row
@@ -910,6 +986,10 @@ def chart_tetris(d):
             if n is None:
                 c.add(f'<rect x="{x}" y="{y}" width="{side}" height="{side}" rx="3" fill="#151618" stroke="#222427" stroke-dasharray="2 3"/>')
                 continue
+            # Empty sockets keep the calendar legible while the crane lays each row.
+            c.add(f'<rect x="{x}" y="{y}" width="{side}" height="{side}" rx="3" fill="#141619" stroke="#222529" stroke-width=".7"/>')
+            phase = -5 + (6-row) * .022
+            c.add(f'<g class="falling" style="--drop:drop{col};--travel:{155-y:.1f}px;--phase:{phase:.3f}s">')
             level = min(5, 1 + int(4 * n / max(1, peak))) if n else 0
             tip = f"{day:%d %b %Y} · {n} contribution" + ("s" if n != 1 else "")
             c.add(f'<rect class="cell" x="{x}" y="{y}" width="{side}" height="{side}" rx="3" fill="{HEAT[level]}"><title>{esc(tip)}</title></rect>')
@@ -918,30 +998,39 @@ def chart_tetris(d):
                 c.add(f'<rect class="today" x="{x-1.5}" y="{y-1.5}" width="{side+3}" height="{side+3}" rx="4" fill="none" stroke="{INK}" stroke-width="1.4"/>')
             if day == busiest and peak:
                 c.add(f'<path d="M{x+5} {y+8}l3 -3 3 3 -3 3Z" fill="#32291e"><title>Busiest day · {esc(tip)}</title></path>')
-        c.add("</g>")
+            c.add("</g>")
     c.style("".join(col_keyframes))
-    c.style('@keyframes load-drop{0%,3%,70%,100%{transform:translateY(0);opacity:1}' + ''.join(load_frames) + '}'
+    c.style('@keyframes load-drop{0%,4%,63%,100%{transform:translateY(0);opacity:1}' + ''.join(load_frames) + '}'
             + '@keyframes cable-bob{0%,100%{transform:scaleY(1)}' + ''.join(cable_frames) + '}'
-            + '.load{animation:load-drop 16s -11.3s linear infinite}.cable{transform-origin:0 114px;animation:cable-bob 16s -11.3s linear infinite}')
+            + '.load{animation:load-drop 16s -5s linear infinite}.cable{transform-origin:0 114px;animation:cable-bob 16s -5s linear infinite}')
     for col, month in labels:
-        c.add(c.text(x0 + pitch * col, 161, month, 12, fill=MUTED, mono=True))
-    crane = ('<path d="M-9 105h18" stroke="#b7853e" stroke-width="5" stroke-linecap="round"/>'
-             '<rect x="-15" y="99" width="30" height="12" rx="3" fill="#ffd45c"/>'
-             '<path d="m-7 101-4 6m10-6-4 6m10-6-4 6" stroke="#916833" stroke-width="2"/>'
-             '<circle cx="-10" cy="112" r="3" fill="#a78a50"/><circle cx="10" cy="112" r="3" fill="#a78a50"/>'
-             '<g class="cable"><path d="M0 114v12m-6 5 6-5 6 5-2 4m-10-4 2 4" fill="none" stroke="#cbb58a" stroke-width="2" stroke-linecap="round"/></g>'
-             '<g class="load"><rect x="-5" y="132" width="10" height="10" rx="2" fill="#ff8a3d"/></g>')
+        c.add(c.text(x0 + pitch * col, 181, month, 12, fill=MUTED, mono=True))
+    crane = ('<path d="M-21 109h42l-4 8h-34Z" fill="#9e7334"/><rect x="-23" y="97" width="46" height="13" rx="4" fill="#ffd45c"/>'
+             '<path d="m-12 99-5 7m14-7-5 7m14-7-5 7" stroke="#86602d" stroke-width="2.5"/>'
+             '<path d="M12 99h6" stroke="#fff1ba" stroke-width="2" stroke-linecap="round"/>'
+             '<circle cx="-14" cy="114" r="4" fill="#dcb878"/><circle cx="14" cy="114" r="4" fill="#dcb878"/>'
+             '<g class="cable"><path d="M-1.6 117v13m3.2-13v13" fill="none" stroke="#c6ac7a" stroke-width="1.7"/>'
+             '<circle cx="0" cy="132" r="3.3" fill="#e4c281"/><path d="m-2 133-6 6 2 6m8-12 6 6-2 6" fill="none" stroke="#e5d5b5" stroke-width="2.4" stroke-linejoin="round"/></g>'
+             '<g class="load"><rect x="-5.5" y="140" width="11" height="11" rx="2" fill="#ff8a3d"/><path d="M-3 142.5h5" stroke="#ffc397"/></g>')
     c.add(f'<g transform="translate({x0+8} 0)"><g class="trolley">{crane}</g></g>')
     c.defs('<mask id="cell-mask">' + "".join(mask) + '</mask>')
-    c.add('<g class="motion" mask="url(#cell-mask)"><rect class="sweeper" x="0" y="168" width="105" height="159" fill="url(#sweep)"/></g>')
-    c.add(f'<path d="M42 340h1196" stroke="{BORDER}"/>')
-    peak_note = f"Busiest day   {busiest:%d %b %Y}  ·  {fmt(peak)} contributions" if peak else "No contributions in this period"
-    c.add(f'<path d="M43 362l5-5 5 5-5 5Z" fill="{ORANGE}"/>')
-    c.add(c.text(63, 367, peak_note, 13, fill=INK, mono=True))
-    c.add(c.text(1039, 367, "Less", 11, fill=MUTED, mono=True, anchor="end"))
+    c.add('<g class="motion" mask="url(#cell-mask)"><rect class="sweeper" x="0" y="190" width="105" height="153" fill="url(#sweep)"/></g>')
+    if peak:
+        offset = (busiest - sunday).days
+        px, py = x0 + (offset // 7) * pitch + side/2, y0 + (offset % 7) * pitch + side/2
+        tip = f"Busiest day · {busiest:%d %b} · {fmt(peak)} contribution{'s' if peak != 1 else ''}"
+        w = c.measure(tip, 13, mono=True) + 30
+        left = max(x0, min(px - w/2, last_x+side-w))
+        c.add(f'<g class="peakTip"><path d="M{px:.2f} {py+8:.2f}V360" fill="none" stroke="{BUTTER}" stroke-opacity=".7" stroke-dasharray="2 4"/><rect x="{left:.2f}" y="360" width="{w:.2f}" height="29" rx="8" fill="{INK}"/>')
+        c.add(c.text(left + 15, 379, tip, 13, fill=BG, mono=True) + '</g>')
+    else:
+        c.add(c.text(x0, 380, "No contributions in this period", 13, fill=MUTED, mono=True))
+    c.add(f'<path d="M42 407h1196" stroke="{BORDER}"/>')
+    c.add(c.text(42, 436, streak_range(first, end), 13, fill=MUTED, mono=True))
+    c.add(c.text(1039, 436, "Less", 12, fill=MUTED, mono=True, anchor="end"))
     for j, col in enumerate(HEAT):
-        c.add(f'<rect x="{1051+21*j}" y="354" width="16" height="16" rx="3" fill="{col}"/>')
-    c.add(c.text(1184, 367, "More", 11, fill=MUTED, mono=True))
+        c.add(f'<rect x="{1051+21*j}" y="422" width="17" height="17" rx="3" fill="{col}"/>')
+    c.add(c.text(1185, 436, "More", 12, fill=MUTED, mono=True))
     c.save("tetris")
 
 
@@ -1291,67 +1380,12 @@ def center(*children):
     return '<p align="center">\n  ' + '\n  '.join(children) + '\n</p>'
 
 
-PROJECT_NOTES = """<details>
-<summary><strong>Project methods and features</strong></summary>
-
-- **Heart Disease Prediction.** Cleaned the data, engineered features, and compared K-nearest neighbors, random forest, and logistic regression in Jupyter. The pipeline pairs predictions with LLM-assisted clinical narratives.
-- **Tangsel House Pricing.** Scraped property listings, parsed prices and floor areas, and tuned a random forest regressor for residential valuations in Tangerang Selatan. Used pandas and Matplotlib to analyze the data.
-- **Ngabers Al-Qur’an.** Built a responsive platform for the LDF community at UPN “Veteran” Jakarta. It supports fair verse distribution, murottal audio, the Madani Mushaf, Hadith Arbain, and Al-Ma’tsurat daily dhikr through a web interface and REST APIs.
-- **AI-Powered Onboarding Buddy.** Built a retrieval-augmented generation (RAG) agent with Python, IBM Granite, and LangChain. It searches a company knowledge base to answer employee questions for the IBM SkillsBuild × Hacktiv8 capstone.
-
-</details>"""
-
-BACKGROUND = """<details>
-<summary><strong>Research, leadership, and credentials</strong></summary>
-
-I’m open to IT Risk Assistant roles and positions in IT Risk Management and Technology Risk.
-
-### Publications
-
-| Paper | Journal |
-| --- | --- |
-| [Analisis dan Perancangan Sistem Informasi Reservasi Layanan Potong Rambut (Barbershop)](https://doi.org/10.33020/jsimtek.v3i2.879) | SIMTEK |
-| [Perancangan dan Pemodelan Basis Data untuk Sistem Informasi Reservasi Layanan Barbershop](https://cibangsa.com/index.php/kohesi/article/view/4749) | KOHESI |
-| [Evaluasi Postur Keamanan Siber Sistem RME: Pendekatan Tingkatan (Tiers) NIST CSF 2.0 pada RS Radjak Salemba](https://doi.org/10.52958/jsia.v3i2.13257) | JSIA UPNVJ |
-
-### Leadership and community
-
-- **President, BSO Ar-Risalah FIK UPN “Veteran” Jakarta.** Lead organizational strategy, member development, and campus-wide Islamic programs.
-- **Media & Creative Department staff, BSO Ar-Risalah FIK.** Created visual content, managed social media, and produced materials for campus communications.
-- **RasaJawara.** [Business storefront](https://rasajawara.netlify.app/).
-
-### Certifications
-
-- **IBM SkillsBuild** · [Build an AI Agent](https://www.credly.com/badges/27a6b11c-919a-4147-b282-c1268e5f8b41/linked_in_profile) · [Code Generation and Optimization with IBM Granite](https://www.credly.com/badges/348cc932-eddb-414c-8bcf-dbd42757a085/linked_in_profile) · [Getting Started with Data](https://www.credly.com/badges/3c564e16-9b5a-4f05-8e3d-dac44b83178c/public_url) · [Journey to Cloud](https://www.credly.com/badges/386647f6-f02e-4d5d-b3d8-bb0775dcbfdd/public_url) · [Data Literacy](https://www.credly.com/badges/dd8132b9-f10a-4b4f-89b0-06e58436f09e/public_url)
-- **Certiport** · [IT Specialist in Data Analytics](https://www.credly.com/badges/28dec9d6-5222-47eb-ba7f-4e333042cb0c)
-- **VeteranTech KSM** · [Data Science Basic](./Certifications/Data%20Science%20Basic%20Hasan%20Shofiyyur%20Rahman.pdf) · [Data Science Beginner](./Certifications/Data%20Science%20Beginner%20Hasan%20Shofiyyur%20Rahman.pdf)
-
-### Areas of work and study
-
-| Domain | Self-assessed proficiency | Work and study |
-| --- | --- | --- |
-| IT audit and governance | 10/10 | COBIT 2019, ITIL v3/v4, audit methodologies and service quality with WebQual 4.0 |
-| IT risk management | 9/10 | OCTAVE Allegro, NIST SP risk assessment methods and risk-based auditing |
-| Cybersecurity assessment | 9/10 | NIST CSF 2.0 tier evaluation of a hospital electronic medical records system |
-| Data science and machine learning | 8/10 | Supervised learning, regression, classification, model evaluation and visualization |
-| Information systems design | 8/10 | Database modeling, system analysis and reservation system architecture |
-| Enterprise architecture | 6/10 | TOGAF ADM Preliminary Phase and architecture documentation |
-
-I’m studying deep learning, building predictive models, and writing academic papers in information systems and IT audit. I’m exploring vibe coding, AI-assisted code generation, and the use of AI in audit and governance. I welcome IT risk management and governance projects, research collaborations in information systems, and open-source contributions in security and data science.
-
-*“Sebaik-baik manusia adalah yang paling bermanfaat bagi dirinya, orang lain, dan lingkungannya.”* — Hasan Shofiyyur Rahman
-
-</details>"""
-
-
 def write_readme():
     blocks = [
         center(image_tag("header", "Hasan Shofiyyur Rahman (@yurnszzz) · Information Systems, UPN Veteran Jakarta · Open to IT Risk Assistant and other IT risk roles")),
         center('<img src="https://komarev.com/ghpvc/?username=yurnszzz&amp;label=Profile%20views&amp;color=FF8A3D&amp;style=flat-square" alt="Profile views" />'),
         center(image_tag("about", "About Hasan · Information Systems student, published researcher, and BSO Ar-Risalah FIK president")),
-        center(image_tag("experience", f"{COMPANY} · {ROLE} · {PERIOD}")),
-        "<details>\n<summary><strong>Read the Telkom internship experience</strong></summary>\n\n"
-        + f"**{ROLE}** · {COMPANY}<br>\n{PERIOD}\n\n" + "\n".join("- " + body for _, body in WORK) + "\n\n</details>",
+        center(image_tag("experience", f"{COMPANY} · {ROLE} · {PERIOD}. " + " ".join(body for _, body in WORK))),
         center(image_tag("stack", "36 tools, frameworks, and methods in engineering, data science, and IT governance")),
         center(image_tag("stats", "GitHub contribution statistics", "49%"), image_tag("languages", "Most used languages by bytes", "49%")),
     ]
@@ -1361,12 +1395,11 @@ def write_readme():
                       ("trophies","Trophy cabinet · personal milestones calculated from GitHub activity"),
                       ("achievements","GitHub achievement badges and earned tiers")]:
         blocks.append(center(image_tag(stem, alt)))
-    blocks.append("## Featured projects")
     for i in (0, 2):
         blocks.append(center(*(image_tag("project-"+key, f"{name} · {' '.join(desc)}", "49%",
                                         f"https://github.com/{USERNAME}/{repo}")
                                for key, name, repo, _, desc, _, _ in PROJECTS[i:i+2])))
-    blocks.extend([PROJECT_NOTES, BACKGROUND, center(*(image_tag("link-"+slug, label, "13.4%", url) for slug,label,url in LINKS)),
+    blocks.extend([center(*(image_tag("link-"+slug, label, "13.4%", url) for slug,label,url in LINKS)),
                    center(image_tag("footer", FOOTER))])
     (ROOT.parent / "README.md").write_bytes(("\n\n".join(blocks) + "\n").encode())
 
